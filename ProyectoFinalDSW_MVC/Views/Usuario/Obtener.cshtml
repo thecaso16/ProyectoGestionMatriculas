@@ -1,0 +1,24 @@
+﻿@model ProyectoFinalDSW_MVC.Models.Usuario
+@{
+    ViewData["Title"] = "Detalles";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Detalles del Usuario</h1>
+    <div class="card">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IdUsuario)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.IdUsuario)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Correo)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Correo)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TipoUsuario)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.TipoUsuario)</dd>
+            </dl>
+            <a asp-action="Editar" asp-route-id="@Model.IdUsuario" class="btn btn-primary">Editar</a>
+            <a asp-action="Listar" class="btn btn-secondary ms-2">Volver a la Lista</a>
+        </div>
+    </div>
+</div>

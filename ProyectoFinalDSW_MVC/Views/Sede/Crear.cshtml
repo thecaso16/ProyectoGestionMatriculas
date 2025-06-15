@@ -1,0 +1,42 @@
+﻿@model ProyectoFinalDSW_MVC.Models.Sede
+
+@{
+    ViewData["Title"] = "Crear Nueva Sede";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Crear Nueva Sede</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">Sede</h4>
+            <hr />
+            <form asp-action="Crear">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="IdSede" class="control-label">ID Sede</label>
+                    <input asp-for="IdSede" class="form-control" />
+                    <span asp-validation-for="IdSede" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Nombre" class="control-label">Nombre</label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <input type="submit" value="Crear" class="btn btn-primary" />
+                    <a asp-action="Listar" class="btn btn-secondary ms-2">Volver a la Lista</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

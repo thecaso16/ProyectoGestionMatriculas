@@ -1,0 +1,30 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Usuario>
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Lista de Usuarios</h1>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.IdUsuario)</th>
+                    <th>@Html.DisplayNameFor(model => model.Correo)</th>
+                    <th>@Html.DisplayNameFor(model => model.TipoUsuario)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.IdUsuario)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Correo)</td>
+                        <td>@Html.DisplayFor(modelItem => item.TipoUsuario)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

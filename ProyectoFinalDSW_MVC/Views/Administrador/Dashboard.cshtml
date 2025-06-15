@@ -1,0 +1,161 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "Dashboard - Administrador";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sidebar {
+        background-color: #343a40;
+        min-height: 100vh;
+        color: white;
+        padding-top: 20px;
+    }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+        }
+
+            .sidebar a:hover {
+                background-color: #495057;
+                text-decoration: none;
+            }
+
+    .dashboard-content {
+        padding: 30px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .card-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        transition: 0.3s ease;
+        filter: brightness(100%);
+    }
+
+        .card-img:hover {
+            filter: brightness(70%);
+        }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+@*         <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+            <h5 class="text-center">Menú</h5>
+            <a asp-controller="Usuario" asp-action="Listar">Usuarios</a>
+            <a asp-controller="Ciclo" asp-action="Listar">Ciclos</a>
+            <a asp-controller="Carrera" asp-action="Listar">Carreras</a>
+            <a asp-controller="Estudiante" asp-action="Listar">Estudiantes</a>
+            <a asp-controller="Profesor" asp-action="Listar">Profesores</a>
+            <a asp-controller="Sede" asp-action="Listar">Sedes</a>
+            <a asp-controller="Campus" asp-action="Listar">Campus</a>
+            <a asp-controller="Aula" asp-action="Listar">Aulas</a>
+            <a asp-controller="Curso" asp-action="Listar">Cursos</a>
+            <a asp-controller="Asignacion" asp-action="Listar">Asignaciones</a>
+            <a asp-controller="Matricula" asp-action="Listar">Matrículas</a>
+            <a asp-controller="DetalleMatricula" asp-action="Listar">Detalle de Matrículas</a>
+            <a asp-controller="Administrador" asp-action="Dashboard">Volver a Inicio</a>
+        </div>
+ *@
+        <!-- Main Content -->
+        <div class="col-md-10 dashboard-content">
+            <div class="dashboard-header">
+                <h2>Bienvenido/a Admin</h2>
+                @if (Context.Session.GetString("IdUsuario") != null)
+                {
+                    <form class="nav-item">
+                        <a asp-controller="Login" asp-action="CerrarSesion" type="submit" class="btn btn-danger">Cerrar Sesión</a>
+                    </form>
+                }
+            </div>
+
+            <div class="row">
+                <!-- Tarjetas -->
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Usuario" asp-action="Listar">
+                        <img src="https://www.4webs.es/blog/wp-content/uploads/2016/10/usuarios-nuevos-vs-recurrentes.jpg" class="card-img rounded shadow" alt="Usuarios">
+                        <p class="text-center mt-2">Usuarios</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Ciclo" asp-action="Listar">
+                        <img src="https://imagenes.elpais.com/resizer/v2/GS3FZX5YFVC6HCBGALQNVMYZTE.jpg?auth=2096df914c557f9e4b1788fb84a1d3358ba7ffa41b12a5ca05031765bd4eacb6&width=414" class="card-img rounded shadow" alt="Ciclos">
+                        <p class="text-center mt-2">Ciclos</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Carrera" asp-action="Listar">
+                        <img src="https://www.innovaschools.edu.pe/wp-content/uploads/2023/01/imagen-1-6.jpg" class="card-img rounded shadow" alt="Carreras">
+                        <p class="text-center mt-2">Carreras</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Estudiante" asp-action="Listar">
+                        <img src="https://www.infobae.com/resizer/v2/GM56NUAQ3RBQ7FQOHB3CKS53RI.jpg?auth=2f354fbf194997e330c7a351e5bf498b8a844ae5add44541ea9604e74736d83d&smart=true&width=350&height=233&quality=85" class="card-img rounded shadow" alt="Estudiantes">
+                        <p class="text-center mt-2">Estudiantes</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Profesor" asp-action="Listar">
+                        <img src="https://blogs.ucontinental.edu.pe/wp-content/uploads/2021/07/dia-del-maestro-famosos-que-fueron-profesores-en-la-vida-real-universidad-continental.jpg" class="card-img rounded shadow" alt="Profesores">
+                        <p class="text-center mt-2">Profesores</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Sede" asp-action="Listar">
+                        <img src="https://www.cibertec.edu.pe/directus/44a7973d-c4d5-4359-846d-d0266d946214.jpg" class="card-img rounded shadow" alt="Sedes">
+                        <p class="text-center mt-2">Sedes</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Campus" asp-action="Listar">
+                        <img src="https://campusvirtualperu.com/wp-content/uploads/2023/11/cibertec_trujillo1.jpg" class="card-img rounded shadow" alt="Campus">
+                        <p class="text-center mt-2">Campus</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Aula" asp-action="Listar">
+                        <img src="https://educacion.editorialaces.com/wp-content/uploads/2018/09/Reglas-en-el-aula-ENTRADA.jpg" class="card-img rounded shadow" alt="Aulas">
+                        <p class="text-center mt-2">Aulas</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Curso" asp-action="Listar">
+                        <img src="https://blog.coursify.me/wp-content/uploads/2021/05/mercado-de-cursos-en-linea-coursifyme.jpg" class="card-img rounded shadow" alt="Cursos">
+                        <p class="text-center mt-2">Cursos</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Asignacion" asp-action="Listar">
+                        <img src="https://capacitecgroup.com/wp-content/uploads/2023/10/WORK6.jpg" class="card-img rounded shadow" alt="Asignaciones">
+                        <p class="text-center mt-2">Asignaciones</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="Matricula" asp-action="Listar">
+                        <img src="https://files.pucp.education/puntoedu/wp-content/uploads/2021/02/23010149/matricula-2020-2-pucp.jpg" class="card-img rounded shadow" alt="Matrículas">
+                        <p class="text-center mt-2">Matrículas</p>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <a asp-controller="DetalleMatricula" asp-action="Listar">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4078/4078099.png" class="card-img rounded shadow" alt="Detalle de Matrículas">
+                        <p class="text-center mt-2">Detalle de Matrículas</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

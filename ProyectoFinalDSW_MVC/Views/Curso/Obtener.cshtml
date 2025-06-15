@@ -1,0 +1,42 @@
+﻿@model ProyectoFinalDSW_MVC.Models.Curso
+
+@{
+    ViewData["Title"] = "Obtener";
+}
+
+<h1>Obtener</h1>
+
+<div>
+    <h4>Curso</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.IdCurso)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.IdCurso)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Nombre)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Nombre)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Descripcion)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Descripcion)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.NumCreditos)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NumCreditos)
+        </dd>
+    </dl>
+</div>
+<div>
+    @Html.ActionLink("Edit", "Editar", new {  id = Model.IdCurso  }) |
+    <a asp-action="Index">Back to List</a>
+</div>

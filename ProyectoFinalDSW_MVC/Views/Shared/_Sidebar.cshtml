@@ -1,0 +1,57 @@
+﻿@{
+    var rol = Context.Session.GetString("TipoUsuario"); // Asegúrate que esté seteado al iniciar sesión
+}
+
+<style>
+    .sidebar {
+        background-color: #343a40;
+        min-height: 100vh;
+        color: white;
+        padding-top: 20px;
+    }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+        }
+
+            .sidebar a:hover {
+                background-color: #495057;
+                text-decoration: none;
+            }
+</style>
+
+<div class="sidebar col-md-2">
+    <h5 class="text-center">Menú</h5>
+
+    @if (rol == "Administrador")
+    {
+        <a asp-controller="Usuario" asp-action="Listar">Usuarios</a>
+        <a asp-controller="Ciclo" asp-action="Listar">Ciclos</a>
+        <a asp-controller="Carrera" asp-action="Listar">Carreras</a>
+        <a asp-controller="Estudiante" asp-action="Listar">Estudiantes</a>
+        <a asp-controller="Profesor" asp-action="Listar">Profesores</a>
+        <a asp-controller="Sede" asp-action="Listar">Sedes</a>
+        <a asp-controller="Campus" asp-action="Listar">Campus</a>
+        <a asp-controller="Aula" asp-action="Listar">Aulas</a>
+        <a asp-controller="Curso" asp-action="Listar">Cursos</a>
+        <a asp-controller="Asignacion" asp-action="Listar">Asignaciones</a>
+        <a asp-controller="Matricula" asp-action="Listar">Matrículas</a>
+        <a asp-controller="DetalleMatricula" asp-action="Listar">Detalle de Matrículas</a>
+        <a asp-controller="Administrador" asp-action="Dashboard">Volver a Inicio</a>
+    }
+    else if (rol == "Estudiante")
+    {
+        <a href="/Estudiante/MisDatos">Mis Datos</a>
+        <a href="/Estudiante/Matriculas">Matrícula</a>
+        <a asp-controller="Estudiante" asp-action="Dashboard">Volver a Inicio</a>
+    }
+    else if (rol == "Profesor")
+    {
+        <a href="/Profesor/MisDatos">Mis Datos</a>
+        <a href="/Profesor/Asignaciones">Mis Cursos</a>
+        <a asp-controller="Profesor" asp-action="Dashboard">Volver a Inicio</a>
+    }
+</div>

@@ -1,0 +1,44 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Asignacion>
+
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<h1>Listar</h1>
+
+<p>
+    <a asp-action="Crear">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.IdAsignacion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Horario)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdAsignacion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Horario)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Editar", new {  id=item.IdAsignacion  }) |
+                @Html.ActionLink("Details", "Obtener", new {  id=item.IdAsignacion  }) |
+                    <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.IdAsignacion" />
+                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar esta asignacion?');">Delete</button>
+                    </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

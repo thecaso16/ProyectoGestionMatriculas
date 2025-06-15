@@ -1,0 +1,51 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Carrera>
+
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<h1>Listar</h1>
+
+<p>
+    <a asp-action="Crear">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.IdCarrera)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Descripcion)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdCarrera)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Descripcion)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Editar", new {  id=item.IdCarrera  }) |
+                @Html.ActionLink("Details", "Obtener", new {  id=item.IdCarrera  }) |
+@*                 @Html.ActionLink("Delete", "Eliminar", new {  id=item.IdCarrera  })
+ *@                    <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.IdCarrera" />
+                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar este ciclo?');">Delete</button>
+                    </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

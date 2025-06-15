@@ -1,0 +1,50 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Aula>
+
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<h1>Listar</h1>
+
+<p>
+    <a asp-action="Crear">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.IdAula)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Aforo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Tipo)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdAula)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Aforo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Tipo)
+            </td>
+            <td>
+                    @Html.ActionLink("Edit", "Editar", new {  id=item.IdAula  }) |
+                    @Html.ActionLink("Details", "Obtener", new {  id=item.IdAula  }) |
+                    <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.IdAula" />
+                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar esta aula?');">Delete</button>
+                    </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

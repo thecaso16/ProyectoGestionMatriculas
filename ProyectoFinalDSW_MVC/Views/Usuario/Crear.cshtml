@@ -1,0 +1,42 @@
+﻿@model ProyectoFinalDSW_MVC.Models.Usuario
+@{
+    ViewData["Title"] = "Crear";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Crear Usuario</h1>
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Crear">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="IdUsuario" class="form-label"></label>
+                    <input asp-for="IdUsuario" class="form-control" />
+                    <span asp-validation-for="IdUsuario" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" />
+                    <span asp-validation-for="Correo" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TipoUsuario" class="form-label"></label>
+                    <input asp-for="TipoUsuario" class="form-control" />
+                    <span asp-validation-for="TipoUsuario" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Crear</button>
+                <a asp-action="Listar" class="btn btn-secondary ms-2">Volver a la Lista</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

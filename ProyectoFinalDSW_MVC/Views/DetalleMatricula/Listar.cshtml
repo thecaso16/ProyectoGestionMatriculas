@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.DetalleMatricula>
+
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<h1>Listar</h1>
+
+<p>
+    <a asp-action="Crear">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.IdDetalle)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Estado)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaInscripcion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaRetiro)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdDetalle)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Estado)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FechaInscripcion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FechaRetiro)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Editar", new {  id=item.IdDetalle  }) |
+                @Html.ActionLink("Details", "Obtener", new {  id=item.IdDetalle  }) |
+                    <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.IdDetalle" />
+                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar este Detalle?');">Delete</button>
+                    </form>
+                </td>
+        </tr>
+}
+    </tbody>
+</table>

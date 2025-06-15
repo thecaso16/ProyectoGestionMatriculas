@@ -1,0 +1,32 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Sede>
+
+@{
+    ViewData["Title"] = "Listar Sedes";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Lista de Sedes</h1>
+
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Crear" class="btn btn-success">Crear Nueva Sede</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.IdSede)</th>
+                <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.IdSede)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

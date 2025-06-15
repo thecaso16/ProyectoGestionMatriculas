@@ -1,0 +1,44 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Matricula>
+
+@{
+    ViewData["Title"] = "Listar";
+}
+
+<h1>Listar</h1>
+
+<p>
+    <a asp-action="Crear">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.IdMatricula)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaMatricula)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdMatricula)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FechaMatricula)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Editar", new {  id=item.IdMatricula  }) |
+                @Html.ActionLink("Details", "Obtener", new {  id=item.IdMatricula  }) |
+                    <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.IdMatricula" />
+                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar esta matrícula?');">Delete</button>
+                    </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

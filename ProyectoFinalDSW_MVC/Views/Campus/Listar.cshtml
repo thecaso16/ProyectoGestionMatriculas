@@ -1,0 +1,41 @@
+﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Campus>
+
+@{
+    ViewData["Title"] = "Listar Campus";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Campus Registrados</h1>
+
+    <p>
+        <a asp-action="Crear" class="btn btn-primary">Crear Nuevo Campus</a>
+    </p>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.IdCampus)</th>
+                <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.IdCampus)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                    <td>
+                        <a asp-action="Editar" asp-route-id="@item.IdCampus" class="btn btn-warning btn-sm">Editar</a>
+                        <a asp-action="Obtener" asp-route-id="@item.IdCampus" class="btn btn-info btn-sm">Detalles</a>
+
+                        <form asp-action="Eliminar" method="post" style="display:inline;" class="d-inline">
+                            <input type="hidden" name="id" value="@item.IdCampus" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro que deseas eliminar este campus?');">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
