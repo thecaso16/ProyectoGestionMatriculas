@@ -1,44 +1,22 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.Ciclo
-
 @{
-    ViewData["Title"] = "Editar";
+    ViewData["Title"] = "Detalles";
 }
-
-<style>
-    body {
-        background-color: #f8f9fa;
-        color: #212529;
-    }
-</style>
 
 <div class="container mt-4">
-    <h1>Editar Ciclo</h1>
-    <hr />
+    <h1 class="mb-3">Detalles del Ciclo</h1>
+    <div class="card">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IdCiclo)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.IdCiclo)</dd>
 
-    <form asp-action="Editar">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.NumCiclo)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.NumCiclo)</dd>
 
-        <div class="form-group">
-            <label asp-for="IdCiclo" class="control-label"></label>
-            <input asp-for="IdCiclo" class="form-control" />
-            <span asp-validation-for="IdCiclo" class="text-danger"></span>
+            </dl>
+            <a asp-action="Editar" asp-route-id="@Model.IdCiclo" class="btn btn-primary">Editar</a>
+            <a asp-action="Listar" class="btn btn-secondary ms-2">Volver a la Lista</a>
         </div>
-
-        <div class="form-group">
-            <label asp-for="NumCiclo" class="control-label"></label>
-            <input asp-for="NumCiclo" class="form-control" />
-            <span asp-validation-for="NumCiclo" class="text-danger"></span>
-        </div>
-
-        <div class="form-group">
-            <input type="submit" value="Guardar" class="btn btn-primary" />
-            <a asp-action="Listar" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
+    </div>
 </div>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
