@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Nuevo perfil",
+    "Projects": [
+      {
+        "Path": "ProyectoFinalDSW\\ProyectoFinalDSW.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "ProyectoFinalDSW_MVC\\ProyectoFinalDSW_MVC.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
