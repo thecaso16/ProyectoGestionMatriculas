@@ -90,6 +90,12 @@ namespace ProyectoFinalDSW_MVC.Controllers
         public async Task<IActionResult> Crear(Estudiante estudiante)
         {
             string mensaje = "";
+
+            if (estudiante.FechaNacimiento != null)
+            {
+                estudiante.FechaNacimiento = DateTime.Parse(estudiante.FechaNacimiento.ToString()).ToString("dd/MM/yyyy");
+            }
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Estudiante/");
@@ -212,6 +218,20 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 {
                     string apiResponse = await response.Content.ReadAsStringAsync();
                     estudiante = JsonConvert.DeserializeObject<Estudiante>(apiResponse);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(estudiante?.Carrera?.IdCarrera))
+            {
+                using (var client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(baseUrl + "Carrera/");
+                    var response = await client.GetAsync($"ObtenerCarrera/{estudiante.Carrera.IdCarrera}");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string apiResponse = await response.Content.ReadAsStringAsync();
+                        estudiante.Carrera = JsonConvert.DeserializeObject<Carrera>(apiResponse);
+                    }
                 }
             }
 

@@ -45,6 +45,12 @@ namespace ProyectoFinalDSW_MVC.Controllers
         public async Task<IActionResult> Crear(Profesor profesor)
         {
             string mensaje = "";
+
+            if (profesor.FechaContratacion != null)
+            {
+                profesor.FechaContratacion= DateTime.Parse(profesor.FechaContratacion.ToString()).ToString("dd/MM/yyyy");
+            }
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Profesor/");

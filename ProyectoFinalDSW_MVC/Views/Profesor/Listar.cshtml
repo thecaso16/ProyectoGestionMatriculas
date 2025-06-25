@@ -1,80 +1,59 @@
 ﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Profesor>
 
 @{
-    ViewData["Title"] = "Listar";
+    ViewData["Title"] = "Lista de Profesores";
 }
 
-<h1>Listar</h1>
+<div class="container mt-4">
+    <h1 class="mb-4">Lista de Profesores</h1>
 
-<p>
-    <a asp-action="Crear">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.IdProfesor)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Apellido)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Dni)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Celular)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Direccion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaContratacion)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.IdProfesor)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Apellido)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Dni)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Celular)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Direccion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.FechaContratacion)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Editar", new {  id=item.IdProfesor  }) |
-                @Html.ActionLink("Details", "Obtener", new {  id=item.IdProfesor  }) |
-                    <form asp-action="Eliminar" method="post" style="display:inline;">
-                        <input type="hidden" name="id" value="@item.IdProfesor" />
-                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar este profesor?');">Delete</button>
-                    </form>
-                </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <p>
+        <a asp-action="Crear" class="btn btn-success">Crear Nuevo Profesor</a>
+    </p>
+
+    @if (TempData["mensaje"] != null)
+    {
+        <div class="alert alert-info">@TempData["mensaje"]</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.IdProfesor)</th>
+                    <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                    <th>@Html.DisplayNameFor(model => model.Apellido)</th>
+                    <th>@Html.DisplayNameFor(model => model.Dni)</th>
+                    <th>@Html.DisplayNameFor(model => model.Email)</th>
+                    <th>@Html.DisplayNameFor(model => model.Celular)</th>
+                    <th>@Html.DisplayNameFor(model => model.Direccion)</th>
+                    <th>@Html.DisplayNameFor(model => model.FechaContratacion)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.IdProfesor)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Apellido)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Dni)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Celular)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Direccion)</td>
+                        <td>@Html.DisplayFor(modelItem => item.FechaContratacion)</td>
+                        <td>
+                            <a asp-action="Editar" asp-route-id="@item.IdProfesor" class="btn btn-sm btn-primary">Editar</a>
+                            <a asp-action="Obtener" asp-route-id="@item.IdProfesor" class="btn btn-sm btn-info text-white ms-1">Detalles</a>
+                            <form asp-action="Eliminar" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.IdProfesor" />
+                                <button type="submit" class="btn btn-sm btn-danger ms-1" onclick="return confirm('¿Estás seguro que deseas eliminar este profesor?');">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -39,27 +39,29 @@ namespace ProyectoFinalDSW_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Crear(Carrera carrera)
         {
-            string mensaje = "";
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Carrera/");
                 StringContent content = new StringContent(JsonConvert.SerializeObject(carrera), Encoding.UTF8, "application/json");
-                
-                HttpResponseMessage reponse = await client.PostAsync("InsertarCarrera", content);
-                string apiResponse = await reponse.Content.ReadAsStringAsync();
-                if (reponse.IsSuccessStatusCode)
+
+                HttpResponseMessage response = await client.PostAsync("InsertarCarrera", content);
+                string apiResponse = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
                 {
-                    mensaje = "Carrera creada exitosamente.";
+                    TempData["mensaje"] = "Carrera creada exitosamente.";
                 }
                 else
                 {
-                    mensaje = "Error al crear la carrera: " + apiResponse;
+                    TempData["mensaje"] = "Error al crear la carrera: " + apiResponse;
                 }
             }
-            ViewBag.mensaje = mensaje;
+
             return RedirectToAction("Listar");
         }
 
+
+        // GET: Carrera/Editar/{id}
         public async Task<IActionResult> Editar(string id)
         {
             if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
@@ -76,30 +78,31 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 }
             }
 
-            return View(await Task.Run(() => reg));
+            return View(reg);
         }
 
+        // POST: Carrera/Editar
         [HttpPost]
         public async Task<IActionResult> Editar(Carrera carrera)
         {
-            string mensaje = "";
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Carrera/");
                 StringContent content = new StringContent(JsonConvert.SerializeObject(carrera), Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response =  await client.PutAsync("ActualizarCarrera", content);
+                HttpResponseMessage response = await client.PutAsync("ActualizarCarrera", content);
                 string apiResponse = await response.Content.ReadAsStringAsync();
+
                 if (response.IsSuccessStatusCode)
                 {
-                    mensaje = "Carrera actualizada exitosamente.";
+                    TempData["mensaje"] = "Carrera actualizada exitosamente.";
                 }
                 else
                 {
-                    mensaje = "Error al actualizar la carrera: " + apiResponse;
+                    TempData["mensaje"] = "Error al actualizar la carrera: " + apiResponse;
                 }
             }
-            ViewBag.mensaje = mensaje;
+
             return RedirectToAction("Listar");
         }
 
@@ -126,8 +129,6 @@ namespace ProyectoFinalDSW_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Eliminar(string id)
         {
-            string mensaje = "";
-
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Carrera/");
@@ -135,15 +136,14 @@ namespace ProyectoFinalDSW_MVC.Controllers
 
                 if (response.IsSuccessStatusCode)
                 {
-                    mensaje = "Carrera eliminada correctamente.";
+                    TempData["mensaje"] = "Carrera eliminada correctamente.";
                 }
                 else
                 {
-                    mensaje = "Error al eliminar la carrera.";
+                    TempData["mensaje"] = "Error al eliminar la carrera.";
                 }
             }
 
-            ViewBag.mensaje = mensaje;
             return RedirectToAction("Listar");
         }
     }
