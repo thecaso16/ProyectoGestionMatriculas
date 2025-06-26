@@ -34,7 +34,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 }
             }
 
-            return View(await Task.Run(() => estudiantes)); // Devuelves el resultado como JSON para consumirlo en el AdminController
+            return View(await Task.Run(() => estudiantes));
         }
 
         public async Task<IActionResult> Crear()
@@ -83,7 +83,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
             ViewBag.Ciclos = ciclos;
 
             return View(new Estudiante());
-            //return View(await Task.Run(() => new Estudiante()));
+
         }
 
         [HttpPost]
@@ -179,11 +179,23 @@ namespace ProyectoFinalDSW_MVC.Controllers
 
             return View(await Task.Run(() => reg));
         }
-
         [HttpPost]
         public async Task<IActionResult> Editar(Estudiante estudiante)
         {
             string mensaje = "";
+
+            if (estudiante == null || string.IsNullOrEmpty(estudiante.IdEstudiante))
+            {
+                ViewBag.mensaje = "Id de estudiante inválido.";
+                return RedirectToAction("Listar");
+            }
+
+
+            if (estudiante.FechaNacimiento != null)
+            {
+                estudiante.FechaNacimiento = DateTime.Parse(estudiante.FechaNacimiento.ToString()).ToString("dd/MM/yyyy");
+            }
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Estudiante/");
@@ -191,6 +203,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
 
                 HttpResponseMessage response = await client.PutAsync("ActualizarEstudiante", content);
                 string apiResponse = await response.Content.ReadAsStringAsync();
+
                 if (response.IsSuccessStatusCode)
                 {
                     mensaje = "Estudiante actualizada exitosamente.";
@@ -200,9 +213,11 @@ namespace ProyectoFinalDSW_MVC.Controllers
                     mensaje = "Error al actualizar la estudiante: " + apiResponse;
                 }
             }
+
             ViewBag.mensaje = mensaje;
             return RedirectToAction("Listar");
         }
+
 
 
         [HttpGet]
@@ -241,6 +256,12 @@ namespace ProyectoFinalDSW_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Eliminar(string id)
         {
+            if (string.IsNullOrEmpty(id))
+            {
+                ViewBag.mensaje = "Id inválido para eliminar.";
+                return RedirectToAction("Listar");
+            }
+
             string mensaje = "";
 
             using (var client = new HttpClient())

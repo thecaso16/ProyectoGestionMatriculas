@@ -16,6 +16,11 @@ namespace ProyectoFinalDSW_MVC.Models
         [Range(0, 5, ErrorMessage = "El número de créditos debe ser menor a 6.")]
         public int? NumCreditos { get; set; }
 
+     
         public Carrera? Carrera { get; set; }
+
+     
+        [Required(ErrorMessage = "Debe seleccionar una carrera.")]
+        public string? IdCarrera { get; set; }
     }
 }

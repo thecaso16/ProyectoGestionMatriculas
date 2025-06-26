@@ -7,8 +7,10 @@ namespace ProyectoFinalDSW.Models
         [Key, StringLength(3), RegularExpression(@"^(100|[1-3][0-9]{2}|400)$", ErrorMessage = "IdAula debe estar entre 100 y 400.")]
         public string? IdAula { get; set; }
 
-        public Sede? Sede { get; set; }
+        public string? IdSede { get; set; }     
+        public string? IdCampus { get; set; }  
 
+        public Sede? Sede { get; set; }
         public Campus? Campus { get; set; }
 
         [Range(1, 29, ErrorMessage = "El aforo debe ser menor a 30.")]
@@ -17,4 +19,5 @@ namespace ProyectoFinalDSW.Models
         [StringLength(50)]
         public string? Tipo { get; set; }
     }
+
 }

@@ -8,6 +8,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
     public class cursoDAO : ICurso
     {
         private readonly string cadena;
+
         public cursoDAO()
         {
             cadena = new ConfigurationBuilder()
@@ -35,11 +36,11 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                         NumCreditos = Convert.ToInt32(dr["NumCreditos"]),
                         Carrera = new Carrera()
                         {
+                            IdCarrera = Convert.ToString(dr["IdCarrera"]),
                             Nombre = dr["NombreCarrera"].ToString()
                         }
                     });
                 }
-                dr.Close();
             }
             return cursos;
         }
@@ -62,11 +63,12 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                     NumCreditos = Convert.ToInt32(dr["NumCreditos"]),
                     Carrera = new Carrera()
                     {
+                        IdCarrera = Convert.ToString(dr["IdCarrera"]),
                         Nombre = dr["NombreCarrera"].ToString()
                     }
                 };
             }
-            return null;
+            return null!;
         }
 
         public string InsertCurso(Curso curso)
@@ -90,13 +92,10 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 {
                     respuesta = ex.Message;
                 }
-                finally
-                {
-                    cn.Close();
-                }
             }
             return respuesta;
         }
+
         public string UpdateCurso(Curso curso)
         {
             string respuesta = "";
@@ -119,13 +118,10 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 {
                     respuesta = ex.Message;
                 }
-                finally
-                {
-                    cn.Close();
-                }
             }
             return respuesta;
         }
+
         public string DeleteCurso(string id)
         {
             string respuesta = "";
@@ -143,10 +139,6 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 catch (Exception ex)
                 {
                     respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
                 }
             }
             return respuesta;

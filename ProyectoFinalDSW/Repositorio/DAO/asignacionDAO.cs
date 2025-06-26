@@ -8,6 +8,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
     public class asignacionDAO : IAsignacion
     {
         private readonly string cadena;
+
         public asignacionDAO()
         {
             cadena = new ConfigurationBuilder()
@@ -18,7 +19,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
 
         public IEnumerable<Asignacion> GetAllAsignacion()
         {
-            List<Asignacion> cursos = new List<Asignacion>();
+            List<Asignacion> asignaciones = new List<Asignacion>();
             using (SqlConnection cn = new SqlConnection(cadena))
             {
                 SqlCommand cmd = new SqlCommand("sp_Asignacion_GetAll", cn);
@@ -27,18 +28,19 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 using SqlDataReader dr = cmd.ExecuteReader();
                 while (dr.Read())
                 {
-                    cursos.Add(new Asignacion()
+                    asignaciones.Add(new Asignacion()
                     {
                         IdAsignacion = dr["IdAsignacion"].ToString(),
                         Curso = new Curso
                         {
                             IdCurso = dr["IdCurso"].ToString(),
-                            Nombre = dr["Nombre"].ToString()
+                            Nombre = dr["NombreCurso"].ToString()
                         },
                         Profesor = new Profesor
                         {
-                            Nombre = dr["Nombre"].ToString(),
-                            Apellido = dr["Apellido"].ToString()
+                            IdProfesor = dr["IdProfesor"].ToString(),
+                            Nombre = dr["NombreProfesor"].ToString(),
+                            Apellido = dr["ApellidoProfesor"].ToString()
                         },
                         Aula = new Aula
                         {
@@ -49,7 +51,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                             },
                             Sede = new Sede
                             {
-                                Nombre = dr["Nombre"].ToString()
+                                IdSede = dr["IdSede"].ToString(),
+                                Nombre = dr["NombreSede"].ToString()
                             }
                         },
                         Ciclo = new Ciclo
@@ -59,13 +62,13 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                         Horario = dr["Horario"].ToString(),
                         Carrera = new Carrera
                         {
-                            Nombre = dr["Nombre"].ToString()
+                            IdCarrera = dr["IdCarrera"].ToString(),
+                            Nombre = dr["NombreCarrera"].ToString()
                         }
                     });
                 }
-                dr.Close();
             }
-            return cursos;
+            return asignaciones;
         }
 
         public Asignacion GetByIdAsignacion(string id)
@@ -84,12 +87,13 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                     Curso = new Curso
                     {
                         IdCurso = dr["IdCurso"].ToString(),
-                        Nombre = dr["Nombre"].ToString()
+                        Nombre = dr["NombreCurso"].ToString()
                     },
                     Profesor = new Profesor
                     {
-                        Nombre = dr["Nombre"].ToString(),
-                        Apellido = dr["Apellido"].ToString()
+                        IdProfesor = dr["IdProfesor"].ToString(),
+                        Nombre = dr["NombreProfesor"].ToString(),
+                        Apellido = dr["ApellidoProfesor"].ToString()
                     },
                     Aula = new Aula
                     {
@@ -100,7 +104,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                         },
                         Sede = new Sede
                         {
-                            Nombre = dr["Nombre"].ToString()
+                            IdSede = dr["IdSede"].ToString(),
+                            Nombre = dr["NombreSede"].ToString()
                         }
                     },
                     Ciclo = new Ciclo
@@ -110,7 +115,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                     Horario = dr["Horario"].ToString(),
                     Carrera = new Carrera
                     {
-                        Nombre = dr["Nombre"].ToString()
+                        IdCarrera = dr["IdCarrera"].ToString(),
+                        Nombre = dr["NombreCarrera"].ToString()
                     }
                 };
             }
@@ -120,34 +126,44 @@ namespace ProyectoFinalDSW.Repositorio.DAO
         public string InsertAsignacion(Asignacion curso)
         {
             string respuesta = "";
-            using (SqlConnection cn = new(cadena))
+
+            if (curso.Curso == null || curso.Profesor == null || curso.Aula == null || curso.Ciclo == null || curso.Carrera == null)
+                return "Faltan datos: algún objeto relacionado es null";
+
+            using (SqlConnection cn = new SqlConnection(cadena))
             {
                 using SqlCommand cmd = new("sp_Asignacion_Insert", cn);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@IdAsignacion", curso.IdAsignacion);
-                cmd.Parameters.AddWithValue("@IdCurso", curso.Curso!.IdCurso);
-                cmd.Parameters.AddWithValue("@IdProfesor", curso.Profesor!.IdProfesor);
-                cmd.Parameters.AddWithValue("@IdAula", curso.Aula!.IdAula);
-                cmd.Parameters.AddWithValue("@IdCiclo", curso.Ciclo!.IdCiclo);
+
+                cmd.Parameters.AddWithValue("@IdCurso", curso.Curso.IdCurso);
+                cmd.Parameters.AddWithValue("@IdProfesor", curso.Profesor.IdProfesor);
+                cmd.Parameters.AddWithValue("@IdAula", curso.Aula.IdAula);
+                cmd.Parameters.AddWithValue("@IdCiclo", curso.Ciclo.IdCiclo);
                 cmd.Parameters.AddWithValue("@Horario", curso.Horario);
-                cmd.Parameters.AddWithValue("@IdCarrera", curso.Carrera!.IdCarrera);
+                cmd.Parameters.AddWithValue("@IdCarrera", curso.Carrera.IdCarrera);
+
                 try
                 {
                     cn.Open();
-                    int i = cmd.ExecuteNonQuery();
-                    respuesta = $"Se ha agregado {i}";
+                    SqlDataReader dr = cmd.ExecuteReader();
+                    if (dr.Read())
+                    {
+                
+                        respuesta = "Asignación creada con ID: " + dr["IdAsignacion"].ToString();
+                    }
+                    else
+                    {
+                        respuesta = "No se pudo insertar la asignación.";
+                    }
                 }
                 catch (Exception ex)
                 {
                     respuesta = ex.Message;
                 }
-                finally
-                {
-                    cn.Close();
-                }
             }
             return respuesta;
         }
+
 
         public string UpdateAsignacion(Asignacion curso)
         {
@@ -167,19 +183,20 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 {
                     cn.Open();
                     int i = cmd.ExecuteNonQuery();
-                    respuesta = $"Se ha actualizado {i}";
+                    if (i > 0)
+                        respuesta = "Asignación actualizada correctamente";
+                    else
+                        respuesta = "No se actualizó ninguna fila. Verifique el ID.";
                 }
-                catch (Exception ex) 
+                catch (Exception ex)
                 {
                     respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
                 }
             }
             return respuesta;
         }
+
+
         public string DeleteAsignacion(string id)
         {
             string respuesta = "";
@@ -197,10 +214,6 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 catch (Exception ex)
                 {
                     respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
                 }
             }
             return respuesta;

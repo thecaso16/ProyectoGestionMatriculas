@@ -1,38 +1,88 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.Asignacion
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Crear Asignación";
 }
 
-<h1>Crear</h1>
+<div class="container mt-5">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-success text-white rounded-top-4">
+            <h3 class="mb-0">📝 Crear Nueva Asignación</h3>
+        </div>
 
-<h4>Asignacion</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Crear">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="IdAsignacion" class="control-label"></label>
-                <input asp-for="IdAsignacion" class="form-control" />
-                <span asp-validation-for="IdAsignacion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Horario" class="control-label"></label>
-                <input asp-for="Horario" class="form-control" />
-                <span asp-validation-for="Horario" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        <div class="card-body">
+            @if (ViewBag.mensaje != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewBag.mensaje
+                </div>
+            }
+
+            <form asp-action="Crear" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- Curso -->
+                <div class="mb-3">
+                    <label asp-for="IdCurso" class="form-label fw-bold">Curso</label>
+                    <select asp-for="IdCurso" class="form-select" asp-items="@(ViewBag.Cursos)">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="IdCurso" class="text-danger"></span>
+                </div>
+
+                <!-- Profesor -->
+                <div class="mb-3">
+                    <label asp-for="IdProfesor" class="form-label fw-bold">Profesor</label>
+                    <select asp-for="IdProfesor" class="form-select" asp-items="@(ViewBag.Profesores)">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="IdProfesor" class="text-danger"></span>
+                </div>
+
+                <!-- Aula -->
+                <div class="mb-3">
+                    <label asp-for="IdAula" class="form-label fw-bold">Aula</label>
+                    <select asp-for="IdAula" class="form-select" asp-items="@(ViewBag.Aulas)">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="IdAula" class="text-danger"></span>
+                </div>
+
+                <!-- Ciclo -->
+                <div class="mb-3">
+                    <label asp-for="IdCiclo" class="form-label fw-bold">Ciclo</label>
+                    <select asp-for="IdCiclo" class="form-select" asp-items="@(ViewBag.Ciclos)">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="IdCiclo" class="text-danger"></span>
+                </div>
+
+                <!-- Carrera -->
+                <div class="mb-3">
+                    <label asp-for="IdCarrera" class="form-label fw-bold">Carrera</label>
+                    <select asp-for="IdCarrera" class="form-select" asp-items="@(ViewBag.Carreras)">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="IdCarrera" class="text-danger"></span>
+                </div>
+
+                <!-- Horario -->
+                <div class="mb-3">
+                    <label asp-for="Horario" class="form-label fw-bold">Horario</label>
+                    <input asp-for="Horario" class="form-control" />
+                    <span asp-validation-for="Horario" class="text-danger"></span>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-success">➕ Crear</button>
+                    <a asp-action="Listar" class="btn btn-outline-secondary">↩️ Cancelar</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Listar">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

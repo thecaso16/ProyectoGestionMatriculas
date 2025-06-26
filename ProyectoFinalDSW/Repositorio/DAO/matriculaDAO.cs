@@ -8,6 +8,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
     public class matriculaDAO : IMatricula
     {
         private readonly string cadena;
+
         public matriculaDAO()
         {
             cadena = new ConfigurationBuilder()
@@ -15,148 +16,143 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 .Build()
                 .GetConnectionString("sql");
         }
+
         public IEnumerable<Matricula> GetAllMatri()
         {
-            List<Matricula> matriculas = new List<Matricula>();
-            using (SqlConnection cn = new SqlConnection(cadena))
+            var lista = new List<Matricula>();
+            using var cn = new SqlConnection(cadena);
+            using var cmd = new SqlCommand("sp_Matricula_GetAll", cn)
             {
-                SqlCommand cmd = new SqlCommand("sp_Matricula_GetAll", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                using SqlDataReader dr = cmd.ExecuteReader();
-                while (dr.Read())
-                {
-                    matriculas.Add(new Matricula
-                    {
-                        IdMatricula = dr["IdMatricula"].ToString(),
-                        Estudiante = new Estudiante
-                        {
-                            Nombre = dr["Nombre"].ToString(),
-                            Apellido = dr["Apellido"].ToString(),
-                            Usuario = new Usuario
-                            {
-                                IdUsuario = dr["IdUsuario"].ToString()
-                            }
-                        },
-                        FechaMatricula = dr["FechaMatricula"].ToString(),
-                        Ciclo = new Ciclo
-                        {
-                            IdCiclo = Convert.ToInt32(dr["IdCiclo"])
-                        }
-                    });
-                }
-                dr.Close();
-            }
-            return matriculas;
-        }
-        public Matricula GetByIdMatri(string id)
-        {
-            using SqlConnection cn = new(cadena);
-            SqlCommand cmd = new("sp_Matricula_GetById", cn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@IdMatricula", id);
+                CommandType = CommandType.StoredProcedure
+            };
             cn.Open();
-            SqlDataReader dr = cmd.ExecuteReader();
-            if (dr.Read())
+            using var dr = cmd.ExecuteReader();
+            while (dr.Read())
             {
-                return new Matricula()
+                var rawEstudiante = dr["Estudiante"].ToString() ?? "";
+                lista.Add(new Matricula
                 {
                     IdMatricula = dr["IdMatricula"].ToString(),
-                    Estudiante = new Estudiante
-                    {
-                        Nombre = dr["Nombre"].ToString(),
-                        Apellido = dr["Apellido"].ToString(),
-                        Usuario = new Usuario
-                        {
-                            IdUsuario = dr["IdUsuario"].ToString()
-                        }
-                    },
+                   
+                    IdEstudiante = ExtraerId(rawEstudiante),
+                    
+                    Estudiante = new Estudiante { Nombre = ExtraerNombre(rawEstudiante) },
                     FechaMatricula = dr["FechaMatricula"].ToString(),
-                    Ciclo = new Ciclo
-                    {
-                        IdCiclo = Convert.ToInt32(dr["IdCiclo"])
-                    }
-                };
+                    IdCiclo = Convert.ToInt32(dr["Ciclo"]),
+                    Ciclo = new Ciclo { IdCiclo = Convert.ToInt32(dr["Ciclo"]) }
+                });
             }
-            return null;
+            return lista;
         }
+
+        public Matricula GetByIdMatri(string id)
+        {
+            using var cn = new SqlConnection(cadena);
+            using var cmd = new SqlCommand("sp_Matricula_GetById", cn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@IdMatricula", id);
+            cn.Open();
+            using var dr = cmd.ExecuteReader();
+            if (!dr.Read()) return null;
+
+            return new Matricula
+            {
+                IdMatricula = dr["IdMatricula"].ToString(),
+                IdEstudiante = dr["IdEstudiante"].ToString(),
+                Estudiante = new Estudiante { Nombre = dr["NombreEstudiante"].ToString() },
+                FechaMatricula = dr["FechaMatricula"].ToString(),
+                IdCiclo = Convert.ToInt32(dr["Ciclo"]),
+                Ciclo = new Ciclo { IdCiclo = Convert.ToInt32(dr["Ciclo"]) }
+            };
+        }
+
+
         public string InsertMatri(Matricula matricula)
         {
-            string respuesta = "";
-            using (SqlConnection cn = new(cadena))
+            if (string.IsNullOrWhiteSpace(matricula.IdEstudiante) || matricula.IdCiclo <= 0)
+                return "Faltan datos: se requieren IdEstudiante e IdCiclo.";
+
+            try
             {
-                using SqlCommand cmd = new("sp_Matricula_Insert", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@IdEstudiante", matricula.Estudiante!.IdEstudiante);
-                cmd.Parameters.AddWithValue("@IdCiclo", matricula.Ciclo!.IdCiclo);
-                try
+                using var cn = new SqlConnection(cadena);
+                using var cmd = new SqlCommand("sp_Matricula_Insert", cn)
                 {
-                    cn.Open();
-                    int i = cmd.ExecuteNonQuery();
-                    respuesta = $"Se ha agregado {i}";
-                }
-                catch (Exception ex)
-                {
-                    respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
-                }
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.AddWithValue("@IdEstudiante", matricula.IdEstudiante);
+                cmd.Parameters.AddWithValue("@IdCiclo", matricula.IdCiclo);
+                cn.Open();
+                int filas = cmd.ExecuteNonQuery();
+                return $"Se ha registrado correctamente ({filas})";
             }
-            return respuesta;
+            catch (Exception ex)
+            {
+                return $"Error al insertar matrícula: {ex.Message}";
+            }
         }
+
         public string UpdateMatri(Matricula matricula)
         {
-            string respuesta = "";
-            using (SqlConnection cn = new(cadena))
+            if (string.IsNullOrWhiteSpace(matricula.IdMatricula))
+                return "Falta el IdMatricula.";
+
+            try
             {
-                using SqlCommand cmd = new("sp_Matricula_Update", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
+                using var cn = new SqlConnection(cadena);
+                using var cmd = new SqlCommand("sp_Matricula_Update", cn)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
                 cmd.Parameters.AddWithValue("@IdMatricula", matricula.IdMatricula);
-                cmd.Parameters.AddWithValue("@IdEstudiante", matricula.Estudiante!.IdEstudiante);
-                cmd.Parameters.AddWithValue("@IdCiclo", matricula.Ciclo!.IdCiclo);
-                try
-                {
-                    cn.Open();
-                    int i = cmd.ExecuteNonQuery();
-                    respuesta = $"Se ha actualizado {i}";
-                }
-                catch (Exception ex)
-                {
-                    respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
-                }
+                cmd.Parameters.AddWithValue("@IdEstudiante", matricula.IdEstudiante);
+                cmd.Parameters.AddWithValue("@IdCiclo", matricula.IdCiclo);
+                cn.Open();
+                int filas = cmd.ExecuteNonQuery();
+                return $"Se ha actualizado correctamente ({filas})";
             }
-            return respuesta;
+            catch (Exception ex)
+            {
+                return $"Error al actualizar matrícula: {ex.Message}";
+            }
         }
+
         public string DeleteMatri(string id)
         {
-            string respuesta = "";
-            using (SqlConnection cn = new(cadena))
+            if (string.IsNullOrWhiteSpace(id))
+                return "Falta el IdMatricula.";
+
+            try
             {
-                using SqlCommand cmd = new("sp_Matricula_Delete", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
+                using var cn = new SqlConnection(cadena);
+                using var cmd = new SqlCommand("sp_Matricula_Delete", cn)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
                 cmd.Parameters.AddWithValue("@IdMatricula", id);
-                try
-                {
-                    cn.Open();
-                    int i = cmd.ExecuteNonQuery();
-                    respuesta = $"Se ha eliminado {i}";
-                }
-                catch (Exception ex)
-                {
-                    respuesta = ex.Message;
-                }
-                finally
-                {
-                    cn.Close();
-                }
+                cn.Open();
+                int filas = cmd.ExecuteNonQuery();
+                return $"Se ha eliminado correctamente ({filas})";
             }
-            return respuesta;
+            catch (Exception ex)
+            {
+                return $"Error al eliminar matrícula: {ex.Message}";
+            }
+        }
+
+        
+        private string ExtraerId(string raw)
+        {
+            return raw.Split('-')[0].Trim();
+        }
+
+
+       
+        private string ExtraerNombre(string raw)
+        {
+            var idx = raw.IndexOf('-');
+            return idx >= 0 ? raw.Substring(idx + 1).Trim() : raw.Trim();
         }
     }
 }

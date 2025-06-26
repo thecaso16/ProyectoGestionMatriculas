@@ -1,43 +1,64 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.Aula
 
 @{
-    ViewData["Title"] = "Editar";
+    ViewData["Title"] = "Editar Aula";
 }
 
-<h1>Editar</h1>
+<div class="container mt-5">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-warning text-white rounded-top-4">
+            <h3 class="mb-0">✏️ Editar Aula</h3>
+        </div>
 
-<h4>Aula</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Editar">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="IdAula" class="control-label"></label>
-                <input asp-for="IdAula" class="form-control" />
-                <span asp-validation-for="IdAula" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Aforo" class="control-label"></label>
-                <input asp-for="Aforo" class="form-control" />
-                <span asp-validation-for="Aforo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Tipo" class="control-label"></label>
-                <input asp-for="Tipo" class="form-control" />
-                <span asp-validation-for="Tipo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        <div class="card-body">
+            <form asp-action="Editar">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="IdAula" class="form-label fw-bold"></label>
+                    <input asp-for="IdAula" class="form-control" readonly />
+                    <span asp-validation-for="IdAula" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IdSede" class="form-label fw-bold">Sede</label>
+                    <select asp-for="IdSede" class="form-select" asp-items="ViewBag.Sedes">
+                        <option value="">Seleccione sede</option>
+                    </select>
+                    <span asp-validation-for="IdSede" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IdCampus" class="form-label fw-bold">Campus</label>
+                    <select asp-for="IdCampus" class="form-select" asp-items="ViewBag.Campus">
+                        <option value="">Seleccione campus</option>
+                    </select>
+                    <span asp-validation-for="IdCampus" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Aforo" class="form-label fw-bold"></label>
+                    <input asp-for="Aforo" class="form-control" />
+                    <span asp-validation-for="Aforo" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Tipo" class="form-label fw-bold"></label>
+                    <input asp-for="Tipo" class="form-control" />
+                    <span asp-validation-for="Tipo" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success me-2">💾 Guardar</button>
+                    <a asp-action="Listar" class="btn btn-outline-secondary">↩️ Cancelar</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Listar">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

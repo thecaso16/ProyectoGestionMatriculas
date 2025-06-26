@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using ProyectoFinalDSW_MVC.Models;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace ProyectoFinalDSW_MVC.Controllers
 {
@@ -12,139 +11,140 @@ namespace ProyectoFinalDSW_MVC.Controllers
     {
         private readonly string baseUrl = "https://localhost:7198/api/";
 
+
+        private async Task<List<T>> ObtenerListaAsync<T>(string controlador, string metodo)
+        {
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + controlador + "/") };
+            var resp = await client.GetAsync(metodo);
+            if (!resp.IsSuccessStatusCode) return new();
+            string json = await resp.Content.ReadAsStringAsync();
+            return JsonConvert.DeserializeObject<List<T>>(json)!;
+        }
+
+
+        private async Task CargarCombosAsync(string? idMatriculaSeleccionada = null, string? idAsignacionSeleccionada = null)
+        {
+            var mats = await ObtenerListaAsync<Matricula>("Matricula", "ListarMatriculas");
+            ViewBag.MatriculaItems = mats.Select(m => new SelectListItem
+            {
+                Text = m.IdMatricula!,
+                Value = m.IdMatricula!,
+                Selected = (m.IdMatricula == idMatriculaSeleccionada)
+            }).ToList();
+
+            var asigs = await ObtenerListaAsync<Asignacion>("Asignacion", "ListarAsignacions");
+            ViewBag.AsignacionItems = asigs.Select(a => new SelectListItem
+            {
+                Text = a.IdAsignacion!,
+                Value = a.IdAsignacion!,
+                Selected = (a.IdAsignacion == idAsignacionSeleccionada)
+            }).ToList();
+        }
+
+
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            List<DetalleMatricula> detalleMatriculas = new List<DetalleMatricula>();
-
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                HttpResponseMessage response = await client.GetAsync("ListarDetalleMatriculas");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    detalleMatriculas = JsonConvert.DeserializeObject<List<DetalleMatricula>>(apiResponse).ToList();
-                }
-            }
-
-            return View(await Task.Run(() => detalleMatriculas)); // Devuelves el resultado como JSON para consumirlo en el AdminController
+            var detalles = await ObtenerListaAsync<DetalleMatricula>("DetalleMatricula", "ListarDetalleMatriculas");
+            return View(detalles);
         }
 
+
+        [HttpGet]
         public async Task<IActionResult> Crear()
         {
-            return View(await Task.Run(() => new DetalleMatricula()));
+            await CargarCombosAsync();
+            return View(new DetalleMatricula());
         }
 
         [HttpPost]
-        public async Task<IActionResult> Crear(DetalleMatricula detalleMatricula)
+        public async Task<IActionResult> Crear(DetalleMatricula detalle)
         {
-            string mensaje = "";
-            using (var client = new HttpClient())
+            if (!ModelState.IsValid)
             {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(detalleMatricula), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage reponse = await client.PostAsync("InsertarDetalleMatricula", content);
-                string apiResponse = await reponse.Content.ReadAsStringAsync();
-                if (reponse.IsSuccessStatusCode)
-                {
-                    mensaje = "DetalleMatricula creada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al crear la detalleMatricula: " + apiResponse;
-                }
+                await CargarCombosAsync();
+                return View(detalle);
             }
-            ViewBag.mensaje = mensaje;
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "DetalleMatricula/") };
+            var content = new StringContent(JsonConvert.SerializeObject(detalle), Encoding.UTF8, "application/json");
+            var resp = await client.PostAsync("InsertarDetalleMatricula", content);
+
+            TempData["mensaje"] = resp.IsSuccessStatusCode
+                ? "Detalle de matrícula creado correctamente."
+                : "Error: " + await resp.Content.ReadAsStringAsync();
+
             return RedirectToAction("Listar");
         }
 
+
+        [HttpGet]
         public async Task<IActionResult> Editar(string id)
         {
             if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
 
-            DetalleMatricula reg = new DetalleMatricula();
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                HttpResponseMessage response = await client.GetAsync($"ObtenerDetalleMatricula/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    reg = JsonConvert.DeserializeObject<DetalleMatricula>(apiResponse);
-                }
-            }
+            DetalleMatricula? det = null;
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "DetalleMatricula/") };
+            var resp = await client.GetAsync($"ObtenerDetalleMatricula/{id}");
+            if (resp.IsSuccessStatusCode)
+                det = JsonConvert.DeserializeObject<DetalleMatricula>(await resp.Content.ReadAsStringAsync());
 
-            return View(await Task.Run(() => reg));
+            if (det == null) return RedirectToAction("Listar");
+
+            await CargarCombosAsync(det.IdMatricula, det.IdAsignacion);
+            return View(det);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Editar(DetalleMatricula detalleMatricula)
+        public async Task<IActionResult> Editar(DetalleMatricula detalle)
         {
-            string mensaje = "";
-            using (var client = new HttpClient())
+            if (!ModelState.IsValid)
             {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(detalleMatricula), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage response = await client.PutAsync("ActualizarDetalleMatricula", content);
-                string apiResponse = await response.Content.ReadAsStringAsync();
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "DetalleMatricula actualizada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al actualizar la detalleMatricula: " + apiResponse;
-                }
+                await CargarCombosAsync(detalle.IdMatricula, detalle.IdAsignacion);
+                return View(detalle);
             }
-            ViewBag.mensaje = mensaje;
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "DetalleMatricula/") };
+            var content = new StringContent(JsonConvert.SerializeObject(detalle), Encoding.UTF8, "application/json");
+            var resp = await client.PutAsync("ActualizarDetalleMatricula", content);
+
+            TempData["mensaje"] = resp.IsSuccessStatusCode
+                ? "Detalle de matrícula actualizado correctamente."
+                : "Error: " + await resp.Content.ReadAsStringAsync();
+
             return RedirectToAction("Listar");
-        }
-
-
-        [HttpGet]
-        public async Task<IActionResult> Obtener(string id)
-        {
-            DetalleMatricula detalleMatricula = null;
-
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                var response = await client.GetAsync($"ObtenerDetalleMatricula/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    detalleMatricula = JsonConvert.DeserializeObject<DetalleMatricula>(apiResponse);
-                }
-            }
-
-            return View(await Task.Run(() => detalleMatricula));
         }
 
         [HttpPost]
         public async Task<IActionResult> Eliminar(string id)
         {
-            string mensaje = "";
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "DetalleMatricula/") };
+            var resp = await client.DeleteAsync($"EliminarDetalleMatricula/{id}");
 
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "DetalleMatricula/");
-                HttpResponseMessage response = await client.DeleteAsync($"EliminarDetalleMatricula/{id}");
+            TempData["mensaje"] = resp.IsSuccessStatusCode
+                ? "Detalle de matrícula retirado correctamente."
+                : "Error al retirar el detalle: " + await resp.Content.ReadAsStringAsync();
 
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "DetalleMatricula eliminada correctamente.";
-                }
-                else
-                {
-                    mensaje = "Error al eliminar la detalleMatricula.";
-                }
-            }
-
-            ViewBag.mensaje = mensaje;
             return RedirectToAction("Listar");
+        }
+
+
+
+        [HttpGet]
+        public async Task<IActionResult> Obtener(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
+
+            DetalleMatricula? detalle = null;
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "DetalleMatricula/") };
+            var resp = await client.GetAsync($"ObtenerDetalleMatricula/{id}");
+
+            if (resp.IsSuccessStatusCode)
+                detalle = JsonConvert.DeserializeObject<DetalleMatricula>(await resp.Content.ReadAsStringAsync());
+
+            if (detalle == null) return RedirectToAction("Listar");
+
+            return View("Detalle", detalle);
         }
     }
 }

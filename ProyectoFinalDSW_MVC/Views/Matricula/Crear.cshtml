@@ -1,38 +1,47 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.Matricula
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Crear Matrícula";
+    var estudiantes = ViewBag.EstudianteItems as List<SelectListItem>;
+    var ciclos = ViewBag.CicloItems as List<SelectListItem>;
 }
 
-<h1>Crear</h1>
-
-<h4>Matricula</h4>
+<h1>Crear Matrícula</h1>
 <hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Crear">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="IdMatricula" class="control-label"></label>
-                <input asp-for="IdMatricula" class="form-control" />
-                <span asp-validation-for="IdMatricula" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FechaMatricula" class="control-label"></label>
-                <input asp-for="FechaMatricula" class="form-control" />
-                <span asp-validation-for="FechaMatricula" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
 
-<div>
-    <a asp-action="Listar">Back to List</a>
-</div>
+<form asp-action="Crear" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- IdEstudiante plano -->
+    <div class="form-group">
+        <label asp-for="IdEstudiante"></label>
+        <select asp-for="IdEstudiante" class="form-control" asp-items="estudiantes">
+            <option value="">-- Seleccione Estudiante --</option>
+        </select>
+        <span asp-validation-for="IdEstudiante" class="text-danger"></span>
+    </div>
+
+    <!-- IdCiclo plano -->
+    <div class="form-group">
+        <label asp-for="IdCiclo"></label>
+        <select asp-for="IdCiclo" class="form-control" asp-items="ciclos">
+            <option value="">-- Seleccione Ciclo --</option>
+        </select>
+        <span asp-validation-for="IdCiclo" class="text-danger"></span>
+    </div>
+
+    <!-- Fecha (por si quieres permitir modificar) -->
+    <div class="form-group">
+        <label asp-for="FechaMatricula"></label>
+        <input asp-for="FechaMatricula" class="form-control" type="date" />
+        <span asp-validation-for="FechaMatricula" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Crear Matrícula</button>
+    <a asp-action="Listar" class="btn btn-secondary">Cancelar</a>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 }

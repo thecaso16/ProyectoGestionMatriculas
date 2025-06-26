@@ -13,7 +13,8 @@ namespace ProyectoFinalDSW.Models
         [StringLength(100)]
         public string? Apellido { get; set; }
 
-        [Required, StringLength(8), RegularExpression(@"^\d{8}$", ErrorMessage = "El DNI debe tener 8 dígitos.")]
+        [StringLength(8)]
+        [RegularExpression(@"^\d{8}$", ErrorMessage = "El DNI debe tener 8 dígitos.")]
         public string? Dni { get; set; }
 
         [EmailAddress, StringLength(100)]

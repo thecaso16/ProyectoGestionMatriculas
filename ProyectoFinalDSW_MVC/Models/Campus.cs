@@ -10,6 +10,8 @@ namespace ProyectoFinalDSW_MVC.Models
         [StringLength(100)]
         public string? Nombre { get; set; }
 
-        public Sede? Sede { get; set; }
+        public string? IdSede { get; set; }  
+
+        public Sede? Sede { get; set; }      
     }
 }

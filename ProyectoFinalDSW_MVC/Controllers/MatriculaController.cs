@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using ProyectoFinalDSW_MVC.Models;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace ProyectoFinalDSW_MVC.Controllers
 {
@@ -12,138 +11,194 @@ namespace ProyectoFinalDSW_MVC.Controllers
     {
         private readonly string baseUrl = "https://localhost:7198/api/";
 
+
+        private async Task<List<T>> ObtenerListaAsync<T>(string controlador, string metodo)
+        {
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + controlador + "/") };
+            var resp = await client.GetAsync(metodo);
+            if (!resp.IsSuccessStatusCode) return new();
+            return JsonConvert.DeserializeObject<List<T>>(await resp.Content.ReadAsStringAsync())!;
+        }
+
+
+        private async Task CargarCombosAsync(string? idEstudianteSeleccionado = null, int? idCicloSeleccionado = null)
+        {
+            var estudiantes = await ObtenerListaAsync<Estudiante>("Estudiante", "ListarEstudiantes");
+
+            ViewBag.EstudianteItems = estudiantes
+                .Select(e => new SelectListItem
+                {
+                    Value = e.IdEstudiante!.Trim(),
+                    Text = $"{e.Nombre} {e.Apellido}",
+                    Selected = (e.IdEstudiante!.Trim().Equals(idEstudianteSeleccionado?.Trim(), StringComparison.OrdinalIgnoreCase))
+                }).ToList();
+
+            var ciclos = await ObtenerListaAsync<Ciclo>("Ciclo", "ListarCiclos");
+
+            ViewBag.CicloItems = ciclos
+                .Select(c => new SelectListItem
+                {
+                    Value = c.IdCiclo.ToString(),
+                    Text = $"Ciclo {c.IdCiclo}",
+                    Selected = (c.IdCiclo == idCicloSeleccionado)
+                }).ToList();
+        }
+
+
+
+
+
+
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            List<Matricula> matriculas = new List<Matricula>();
-
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                HttpResponseMessage response = await client.GetAsync("ListarMatriculas");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    matriculas = JsonConvert.DeserializeObject<List<Matricula>>(apiResponse).ToList();
-                }
-            }
-
-            return View(await Task.Run(() => matriculas)); // Devuelves el resultado como JSON para consumirlo en el AdminController
+            var lista = await ObtenerListaAsync<Matricula>("Matricula", "ListarMatriculas");
+            return View(lista);
         }
 
+
+        [HttpGet]
         public async Task<IActionResult> Crear()
         {
-            return View(await Task.Run(() => new Matricula()));
+            await CargarCombosAsync();
+
+            return View(new Matricula { FechaMatricula = DateTime.Today.ToString("yyyy-MM-dd") });
         }
 
-        [HttpPost]
+
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(Matricula matricula)
         {
-            string mensaje = "";
-            using (var client = new HttpClient())
+            if (!ModelState.IsValid)
             {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(matricula), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage reponse = await client.PostAsync("InsertarMatricula", content);
-                string apiResponse = await reponse.Content.ReadAsStringAsync();
-                if (reponse.IsSuccessStatusCode)
-                {
-                    mensaje = "Matricula creada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al crear la matricula: " + apiResponse;
-                }
+                await CargarCombosAsync();
+                return View(matricula);
             }
-            ViewBag.mensaje = mensaje;
-            return RedirectToAction("Listar");
+
+
+            var payload = new
+            {
+                IdEstudiante = matricula.IdEstudiante,
+                IdCiclo = matricula.IdCiclo,
+                FechaMatricula = matricula.FechaMatricula
+            };
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+            var resp = await client.PostAsync("InsertarMatricula", content);
+
+            if (resp.IsSuccessStatusCode)
+            {
+                TempData["mensaje"] = "Matrícula creada exitosamente.";
+                return RedirectToAction("Listar");
+            }
+
+            ModelState.AddModelError("", "Error al crear la matrícula: " + await resp.Content.ReadAsStringAsync());
+            await CargarCombosAsync();
+            return View(matricula);
         }
 
+
+        [HttpGet]
         public async Task<IActionResult> Editar(string id)
         {
-            if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
+            if (string.IsNullOrWhiteSpace(id))
+                return RedirectToAction("Listar");
 
-            Matricula reg = new Matricula();
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                HttpResponseMessage response = await client.GetAsync($"ObtenerMatricula/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    reg = JsonConvert.DeserializeObject<Matricula>(apiResponse);
-                }
-            }
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var resp = await client.GetAsync($"ObtenerMatricula/{id}");
+            if (!resp.IsSuccessStatusCode)
+                return RedirectToAction("Listar");
 
-            return View(await Task.Run(() => reg));
+            var matricula = JsonConvert.DeserializeObject<Matricula>(await resp.Content.ReadAsStringAsync());
+            if (matricula == null)
+                return RedirectToAction("Listar");
+
+
+            Console.WriteLine("Estudiante recibido: " + matricula.IdEstudiante);
+
+            await CargarCombosAsync(matricula.IdEstudiante, matricula.IdCiclo);
+            return View(matricula);
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Editar(Matricula matricula)
-        {
-            string mensaje = "";
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(matricula), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage response = await client.PutAsync("ActualizarMatricula", content);
-                string apiResponse = await response.Content.ReadAsStringAsync();
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "Matricula actualizada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al actualizar la matricula: " + apiResponse;
-                }
-            }
-            ViewBag.mensaje = mensaje;
-            return RedirectToAction("Listar");
-        }
-
 
         [HttpGet]
         public async Task<IActionResult> Obtener(string id)
         {
-            Matricula matricula = null;
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var resp = await client.GetAsync($"ObtenerMatricula/{id}");
+            if (!resp.IsSuccessStatusCode)
+                return RedirectToAction("Listar");
 
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                var response = await client.GetAsync($"ObtenerMatricula/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    matricula = JsonConvert.DeserializeObject<Matricula>(apiResponse);
-                }
-            }
+            var matricula = JsonConvert.DeserializeObject<Matricula>(await resp.Content.ReadAsStringAsync());
+            if (matricula == null)
+                return RedirectToAction("Listar");
 
-            return View(await Task.Run(() => matricula));
+            return View("Detalles", matricula);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Eliminar(string id)
+
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(Matricula matricula)
         {
-            string mensaje = "";
-
-            using (var client = new HttpClient())
+            if (!ModelState.IsValid)
             {
-                client.BaseAddress = new Uri(baseUrl + "Matricula/");
-                HttpResponseMessage response = await client.DeleteAsync($"EliminarMatricula/{id}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "Matricula eliminada correctamente.";
-                }
-                else
-                {
-                    mensaje = "Error al eliminar la matricula.";
-                }
+                await CargarCombosAsync(matricula.IdEstudiante, matricula.IdCiclo);
+                return View(matricula);
             }
 
-            ViewBag.mensaje = mensaje;
+            var payload = new
+            {
+                IdMatricula = matricula.IdMatricula,
+                IdEstudiante = matricula.IdEstudiante,
+                IdCiclo = matricula.IdCiclo,
+                FechaMatricula = matricula.FechaMatricula
+            };
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+            var resp = await client.PutAsync("ActualizarMatricula", content);
+
+            if (resp.IsSuccessStatusCode)
+            {
+                TempData["mensaje"] = "Matrícula actualizada exitosamente.";
+                return RedirectToAction("Listar");
+            }
+
+            ModelState.AddModelError("", "Error al actualizar la matrícula: " + await resp.Content.ReadAsStringAsync());
+            await CargarCombosAsync(matricula.IdEstudiante, matricula.IdCiclo);
+            return View(matricula);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Detalles(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return RedirectToAction("Listar");
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var resp = await client.GetAsync($"ObtenerMatricula/{id}");
+
+            if (!resp.IsSuccessStatusCode)
+                return RedirectToAction("Listar");
+
+            var matricula = JsonConvert.DeserializeObject<Matricula>(await resp.Content.ReadAsStringAsync());
+            if (matricula == null)
+                return RedirectToAction("Listar");
+
+            return View(matricula);
+        }
+
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Eliminar(string id)
+        {
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Matricula/") };
+            var resp = await client.DeleteAsync($"EliminarMatricula/{id}");
+            TempData["mensaje"] = resp.IsSuccessStatusCode
+                ? "Matrícula eliminada correctamente."
+                : "Error al eliminar la matrícula.";
             return RedirectToAction("Listar");
         }
     }

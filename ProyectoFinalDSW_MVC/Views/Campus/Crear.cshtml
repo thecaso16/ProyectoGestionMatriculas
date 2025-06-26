@@ -11,19 +11,21 @@
 
     <div class="row">
         <div class="col-md-6">
-            <form asp-action="Crear">
+            <form asp-action="Crear" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                <div class="form-group">
-                    <label asp-for="IdCampus" class="control-label">Código del Campus</label>
-                    <input asp-for="IdCampus" class="form-control" />
-                    <span asp-validation-for="IdCampus" class="text-danger"></span>
-                </div>
 
                 <div class="form-group">
                     <label asp-for="Nombre" class="control-label">Nombre del Campus</label>
                     <input asp-for="Nombre" class="form-control" />
                     <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="IdSede" class="control-label">Sede</label>
+                    <select asp-for="IdSede" class="form-control" asp-items="ViewBag.Sedes">
+                        <option value="">-- Selecciona una sede --</option>
+                    </select>
+                    <span asp-validation-for="IdSede" class="text-danger"></span>
                 </div>
 
                 <div class="form-group mt-3">

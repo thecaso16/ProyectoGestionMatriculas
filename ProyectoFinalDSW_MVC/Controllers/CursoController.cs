@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using ProyectoFinalDSW_MVC.Models;
 using System.Collections.Generic;
@@ -12,138 +13,164 @@ namespace ProyectoFinalDSW_MVC.Controllers
     {
         private readonly string baseUrl = "https://localhost:7198/api/";
 
+        private async Task<List<Carrera>> ObtenerCarrerasAsync()
+        {
+            List<Carrera> carreras = new();
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Carrera/") };
+            HttpResponseMessage response = await client.GetAsync("ListarCarreras");
+            if (response.IsSuccessStatusCode)
+            {
+                string apiResponse = await response.Content.ReadAsStringAsync();
+                carreras = JsonConvert.DeserializeObject<List<Carrera>>(apiResponse);
+            }
+            return carreras;
+        }
+
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            List<Curso> cursos = new List<Curso>();
-
-            using (var client = new HttpClient())
+            List<Curso> cursos = new();
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            HttpResponseMessage response = await client.GetAsync("ListarCursos");
+            if (response.IsSuccessStatusCode)
             {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                HttpResponseMessage response = await client.GetAsync("ListarCursos");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    cursos = JsonConvert.DeserializeObject<List<Curso>>(apiResponse).ToList();
-                }
+                string apiResponse = await response.Content.ReadAsStringAsync();
+                cursos = JsonConvert.DeserializeObject<List<Curso>>(apiResponse);
             }
-
-            return View(await Task.Run(() => cursos)); // Devuelves el resultado como JSON para consumirlo en el AdminController
+            return View(cursos);
         }
 
         public async Task<IActionResult> Crear()
         {
-            return View(await Task.Run(() => new Curso()));
-        }
+            List<Carrera> carreras = new List<Carrera>();
 
-        [HttpPost]
-        public async Task<IActionResult> Crear(Curso curso)
-        {
-            string mensaje = "";
             using (var client = new HttpClient())
             {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(curso), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage reponse = await client.PostAsync("InsertarCurso", content);
-                string apiResponse = await reponse.Content.ReadAsStringAsync();
-                if (reponse.IsSuccessStatusCode)
+                client.BaseAddress = new Uri(baseUrl + "Carrera/");
+                HttpResponseMessage response = await client.GetAsync("ListarCarreras");
+                if (response.IsSuccessStatusCode)
                 {
-                    mensaje = "Curso creada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al crear la curso: " + apiResponse;
+                    string json = await response.Content.ReadAsStringAsync();
+                    carreras = JsonConvert.DeserializeObject<List<Carrera>>(json)!;
                 }
             }
-            ViewBag.mensaje = mensaje;
-            return RedirectToAction("Listar");
+
+            ViewBag.ListaCarreras = carreras.Select(c => new SelectListItem
+            {
+                Value = c.IdCarrera.ToString(),
+                Text = c.Nombre
+            }).ToList();
+
+            return View(new Curso());
         }
 
+
+        [HttpGet]
         public async Task<IActionResult> Editar(string id)
         {
             if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
 
-            Curso reg = new Curso();
-            using (var client = new HttpClient())
+            Curso curso = new();
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            HttpResponseMessage response = await client.GetAsync($"ObtenerCurso/{id}");
+            if (response.IsSuccessStatusCode)
             {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                HttpResponseMessage response = await client.GetAsync($"ObtenerCurso/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    reg = JsonConvert.DeserializeObject<Curso>(apiResponse);
-                }
+                string apiResponse = await response.Content.ReadAsStringAsync();
+                curso = JsonConvert.DeserializeObject<Curso>(apiResponse);
+                curso.IdCarrera = curso.Carrera?.IdCarrera;
             }
 
-            return View(await Task.Run(() => reg));
+            ViewBag.Carreras = await ObtenerCarrerasAsync();
+            return View(curso);
         }
 
         [HttpPost]
         public async Task<IActionResult> Editar(Curso curso)
         {
-            string mensaje = "";
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(curso), Encoding.UTF8, "application/json");
+            curso.Carrera = new Carrera { IdCarrera = curso.IdCarrera };
 
-                HttpResponseMessage response = await client.PutAsync("ActualizarCurso", content);
-                string apiResponse = await response.Content.ReadAsStringAsync();
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "Curso actualizada exitosamente.";
-                }
-                else
-                {
-                    mensaje = "Error al actualizar la curso: " + apiResponse;
-                }
-            }
-            ViewBag.mensaje = mensaje;
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            StringContent content = new(JsonConvert.SerializeObject(curso), Encoding.UTF8, "application/json");
+
+            HttpResponseMessage response = await client.PutAsync("ActualizarCurso", content);
+            string apiResponse = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+                TempData["mensaje"] = "Curso actualizado correctamente.";
+            else
+                TempData["mensaje"] = "Error al actualizar el curso: " + apiResponse;
+
             return RedirectToAction("Listar");
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Obtener(string id)
         {
-            Curso curso = null;
-
-            using (var client = new HttpClient())
+            Curso curso = null!;
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            HttpResponseMessage response = await client.GetAsync($"ObtenerCurso/{id}");
+            if (response.IsSuccessStatusCode)
             {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                var response = await client.GetAsync($"ObtenerCurso/{id}");
-                if (response.IsSuccessStatusCode)
+                string apiResponse = await response.Content.ReadAsStringAsync();
+                curso = JsonConvert.DeserializeObject<Curso>(apiResponse);
+            }
+            return View(curso);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Crear(Curso curso)
+        {
+            // Validamos el modelo
+            if (!ModelState.IsValid)
+            {
+                var carreras = await ObtenerCarrerasAsync();
+                ViewBag.ListaCarreras = carreras.Select(c => new SelectListItem
                 {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    curso = JsonConvert.DeserializeObject<Curso>(apiResponse);
-                }
+                    Value = c.IdCarrera,
+                    Text = c.Nombre
+                }).ToList();
+
+                return View(curso);
             }
 
-            return View(await Task.Run(() => curso));
+
+            curso.Carrera = new Carrera { IdCarrera = curso.IdCarrera };
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            StringContent content = new(JsonConvert.SerializeObject(curso), Encoding.UTF8, "application/json");
+
+            HttpResponseMessage response = await client.PostAsync("InsertarCurso", content);
+            string apiResponse = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["mensaje"] = "Curso creado correctamente.";
+                return RedirectToAction("Listar");
+            }
+
+            TempData["mensaje"] = "Error al crear el curso: " + apiResponse;
+
+
+            var listaCarreras = await ObtenerCarrerasAsync();
+            ViewBag.ListaCarreras = listaCarreras.Select(c => new SelectListItem
+            {
+                Value = c.IdCarrera,
+                Text = c.Nombre
+            }).ToList();
+
+            return View(curso);
         }
 
         [HttpPost]
         public async Task<IActionResult> Eliminar(string id)
         {
-            string mensaje = "";
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl + "Curso/") };
+            HttpResponseMessage response = await client.DeleteAsync($"EliminarCurso/{id}");
 
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri(baseUrl + "Curso/");
-                HttpResponseMessage response = await client.DeleteAsync($"EliminarCurso/{id}");
+            if (response.IsSuccessStatusCode)
+                TempData["mensaje"] = "Curso eliminado correctamente.";
+            else
+                TempData["mensaje"] = "Error al eliminar el curso.";
 
-                if (response.IsSuccessStatusCode)
-                {
-                    mensaje = "Curso eliminada correctamente.";
-                }
-                else
-                {
-                    mensaje = "Error al eliminar la curso.";
-                }
-            }
-
-            ViewBag.mensaje = mensaje;
             return RedirectToAction("Listar");
         }
     }

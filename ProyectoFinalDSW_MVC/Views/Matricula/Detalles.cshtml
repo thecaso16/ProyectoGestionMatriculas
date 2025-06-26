@@ -1,0 +1,29 @@
+﻿@model ProyectoFinalDSW_MVC.Models.Matricula
+
+@{
+    ViewData["Title"] = "Detalle de Matrícula";
+}
+
+<h1>Detalle de Matrícula</h1>
+
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Código Matrícula</dt>
+    <dd class="col-sm-9">@Model.IdMatricula</dd>
+
+    <dt class="col-sm-3">Estudiante</dt>
+    <dd class="col-sm-9">
+        @($"{Model.Estudiante?.Nombre} {Model.Estudiante?.Apellido}" + (Model.Estudiante?.Usuario != null ? $" - Usuario: {Model.Estudiante.Usuario.IdUsuario}" : ""))
+    </dd>
+
+    <dt class="col-sm-3">Ciclo</dt>
+    <dd class="col-sm-9">@Model.Ciclo?.IdCiclo</dd>
+
+    <dt class="col-sm-3">Fecha de Matrícula</dt>
+    <dd class="col-sm-9">@Model.FechaMatricula</dd>
+</dl>
+
+<div>
+    <a asp-action="Editar" asp-route-id="@Model.IdMatricula" class="btn btn-warning">Editar</a>
+    <a asp-action="Listar" class="btn btn-secondary">Volver a la Lista</a>
+</div>

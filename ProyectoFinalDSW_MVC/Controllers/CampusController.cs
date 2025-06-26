@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using ProyectoFinalDSW_MVC.Models;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,82 +15,72 @@ namespace ProyectoFinalDSW_MVC.Controllers
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            List<Campus> campuss = new List<Campus>();
+            List<Campus> campuss = new();
 
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
-                HttpResponseMessage response = await client.GetAsync("ListarCampuss");
+                var response = await client.GetAsync("ListarCampuss");
+
                 if (response.IsSuccessStatusCode)
                 {
                     string apiResponse = await response.Content.ReadAsStringAsync();
-                    campuss = JsonConvert.DeserializeObject<List<Campus>>(apiResponse).ToList();
+                    campuss = JsonConvert.DeserializeObject<List<Campus>>(apiResponse);
                 }
             }
 
-            return View(await Task.Run(() => campuss)); // Devuelves el resultado como JSON para consumirlo en el AdminController
+            return View(campuss);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Crear()
         {
-
-            List<SelectListItem> sedes = new List<SelectListItem>();
-
-            using (var client = new HttpClient())
-            {
-                client.BaseAddress = new Uri("https://localhost:7198/api/Sede/");
-                HttpResponseMessage response = await client.GetAsync("ListarSedes");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-                    var listaSede = JsonConvert.DeserializeObject<List<Sede>>(apiResponse);
-
-                    sedes = listaSede.Select(c => new SelectListItem
-                    {
-                        Value = c.IdSede.ToString(),
-                        Text = c.Nombre
-                    }).ToList();
-                }
-            }
-            ViewBag.Sedes = sedes;
-
-            return View(await Task.Run(() => new Campus()));
+            await CargarSedes();
+            return View(new Campus());
         }
 
         [HttpPost]
         public async Task<IActionResult> Crear(Campus campus)
         {
             string mensaje = "";
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(campus), Encoding.UTF8, "application/json");
+                var content = new StringContent(JsonConvert.SerializeObject(campus), Encoding.UTF8, "application/json");
 
-                HttpResponseMessage reponse = await client.PostAsync("InsertarCampus", content);
-                string apiResponse = await reponse.Content.ReadAsStringAsync();
-                if (reponse.IsSuccessStatusCode)
+                var response = await client.PostAsync("InsertarCampus", content);
+                string apiResponse = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
                 {
                     mensaje = "Campus creada exitosamente.";
                 }
                 else
                 {
                     mensaje = "Error al crear la campus: " + apiResponse;
+                    await CargarSedes();
+                    ViewBag.mensaje = mensaje;
+                    return View(campus);
                 }
             }
-            ViewBag.mensaje = mensaje;
+
+            TempData["mensaje"] = mensaje;
             return RedirectToAction("Listar");
         }
 
+        [HttpGet]
         public async Task<IActionResult> Editar(string id)
         {
             if (string.IsNullOrEmpty(id)) return RedirectToAction("Listar");
 
-            Campus reg = new Campus();
+            Campus reg = new();
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
-                HttpResponseMessage response = await client.GetAsync($"ObtenerCampus/{id}");
+                var response = await client.GetAsync($"ObtenerCampus/{id}");
+
                 if (response.IsSuccessStatusCode)
                 {
                     string apiResponse = await response.Content.ReadAsStringAsync();
@@ -99,20 +88,23 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 }
             }
 
-            return View(await Task.Run(() => reg));
+            await CargarSedes();
+            return View(reg);
         }
 
         [HttpPost]
         public async Task<IActionResult> Editar(Campus campus)
         {
             string mensaje = "";
+
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
-                StringContent content = new StringContent(JsonConvert.SerializeObject(campus), Encoding.UTF8, "application/json");
+                var content = new StringContent(JsonConvert.SerializeObject(campus), Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response = await client.PutAsync("ActualizarCampus", content);
+                var response = await client.PutAsync("ActualizarCampus", content);
                 string apiResponse = await response.Content.ReadAsStringAsync();
+
                 if (response.IsSuccessStatusCode)
                 {
                     mensaje = "Campus actualizada exitosamente.";
@@ -120,12 +112,15 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 else
                 {
                     mensaje = "Error al actualizar la campus: " + apiResponse;
+                    await CargarSedes();
+                    ViewBag.mensaje = mensaje;
+                    return View(campus);
                 }
             }
-            ViewBag.mensaje = mensaje;
+
+            TempData["mensaje"] = mensaje;
             return RedirectToAction("Listar");
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Obtener(string id)
@@ -136,6 +131,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
                 var response = await client.GetAsync($"ObtenerCampus/{id}");
+
                 if (response.IsSuccessStatusCode)
                 {
                     string apiResponse = await response.Content.ReadAsStringAsync();
@@ -143,7 +139,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 }
             }
 
-            return View(await Task.Run(() => campus));
+            return View(campus);
         }
 
         [HttpPost]
@@ -154,7 +150,7 @@ namespace ProyectoFinalDSW_MVC.Controllers
             using (var client = new HttpClient())
             {
                 client.BaseAddress = new Uri(baseUrl + "Campus/");
-                HttpResponseMessage response = await client.DeleteAsync($"EliminarCampus/{id}");
+                var response = await client.DeleteAsync($"EliminarCampus/{id}");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -166,8 +162,30 @@ namespace ProyectoFinalDSW_MVC.Controllers
                 }
             }
 
-            ViewBag.mensaje = mensaje;
+            TempData["mensaje"] = mensaje;
             return RedirectToAction("Listar");
+        }
+
+
+        private async Task CargarSedes()
+        {
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(baseUrl + "Sede/");
+                var response = await client.GetAsync("ListarSedes");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+                    var listaSede = JsonConvert.DeserializeObject<List<Sede>>(apiResponse);
+
+                    ViewBag.Sedes = listaSede.Select(s => new SelectListItem
+                    {
+                        Value = s.IdSede,
+                        Text = s.Nombre
+                    }).ToList();
+                }
+            }
         }
     }
 }

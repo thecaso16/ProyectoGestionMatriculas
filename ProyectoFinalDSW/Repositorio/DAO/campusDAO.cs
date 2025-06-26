@@ -8,6 +8,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
     public class campusDAO : ICampus
     {
         private readonly string cadena;
+
         public campusDAO()
         {
             cadena = new ConfigurationBuilder()
@@ -19,6 +20,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
         public IEnumerable<Campus> GetAllCampus()
         {
             List<Campus> camp = new List<Campus>();
+
             using (SqlConnection cn = new SqlConnection(cadena))
             {
                 cn.Open();
@@ -31,18 +33,21 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                     camp.Add(new Campus()
                     {
                         IdCampus = dr["IdCampus"].ToString(),
-                        Nombre = dr["Nombre"].ToString(),
+                        Nombre = dr["Campus"].ToString(),
+                        IdSede = dr["IdSede"].ToString(),
                         Sede = new Sede()
                         {
                             IdSede = dr["IdSede"].ToString(),
-                            Nombre = dr["Nombre"].ToString()
+                            Nombre = dr["Sede"].ToString()
                         }
                     });
                 }
                 dr.Close();
             }
+
             return camp;
         }
+
 
         public Campus GetByIdCampus(string id)
         {
@@ -57,16 +62,18 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 return new Campus()
                 {
                     IdCampus = dr["IdCampus"].ToString(),
-                    Nombre = dr["Nombre"].ToString(),
+                    Nombre = dr["Campus"].ToString(),
+                    IdSede = dr["IdSede"].ToString(),
                     Sede = new Sede()
                     {
                         IdSede = dr["IdSede"].ToString(),
-                        Nombre = dr["Nombre"].ToString()
+                        Nombre = dr["Sede"].ToString()
                     }
                 };
             }
             return null;
         }
+
 
         public string InsertCampus(Campus campus)
         {
@@ -76,7 +83,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 using SqlCommand cmd = new("sp_Campus_Insert", cn);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Nombre", campus.Nombre);
-                cmd.Parameters.AddWithValue("@IdSede", campus.Sede!.IdSede);
+                cmd.Parameters.AddWithValue("@IdSede", campus.IdSede);
+
                 try
                 {
                     cn.Open();
@@ -93,6 +101,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 }
             }
             return respuesta;
+
         }
 
         public string UpdateCampus(Campus campus)
@@ -104,7 +113,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@IdCampus", campus.IdCampus);
                 cmd.Parameters.AddWithValue("@Nombre", campus.Nombre);
-                cmd.Parameters.AddWithValue("@IdSede", campus.Sede!.IdSede);
+                cmd.Parameters.AddWithValue("@IdSede", campus.IdSede);
+
                 try
                 {
                     cn.Open();
@@ -122,6 +132,8 @@ namespace ProyectoFinalDSW.Repositorio.DAO
             }
             return respuesta;
         }
+
+
 
         public string DeleteCampus(string id)
         {

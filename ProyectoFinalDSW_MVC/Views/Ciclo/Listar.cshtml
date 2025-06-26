@@ -14,10 +14,10 @@
 <div class="container mt-4">
     <h1 class="mb-4">Listado de Ciclos</h1>
 
-@*     <p>
+@*      <p>
         <a asp-action="Crear" class="btn btn-success">Crear nuevo</a>
-    </p>
- *@
+    </p> *@
+ 
     <table class="table table-striped table-bordered">
         <thead class="thead-light">
             <tr>
@@ -34,12 +34,12 @@
                     <td>@Html.DisplayFor(modelItem => item.NumCiclo)</td>
                     <td>
                         <a asp-action="Editar" asp-route-id="@item.IdCiclo" class="btn btn-primary btn-sm">Editar</a>
-@*                         <a asp-action="Obtener" asp-route-id="@item.IdCiclo" class="btn btn-info btn-sm">Detalles</a>
-                        <form asp-action="Eliminar" method="post" style="display:inline;">
+                        <a asp-action="Obtener" asp-route-id="@item.IdCiclo" class="btn btn-info btn-sm">Detalles</a>
+@*                         <form asp-action="Eliminar" method="post" style="display:inline;">
                             <input type="hidden" name="id" value="@item.IdCiclo" />
                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro que deseas eliminar este ciclo?');">Eliminar</button>
                         </form>
- *@                    </td>
+ *@                  </td>
                 </tr>
             }
         </tbody>

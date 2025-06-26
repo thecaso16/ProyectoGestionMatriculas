@@ -1,44 +1,59 @@
 ﻿@model IEnumerable<ProyectoFinalDSW_MVC.Models.Asignacion>
 
 @{
-    ViewData["Title"] = "Listar";
+    ViewData["Title"] = "Lista de Asignaciones";
 }
 
-<h1>Listar</h1>
+<div class="container mt-5">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-primary text-white rounded-top-4 d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">📚 Lista de Asignaciones</h3>
+            <a asp-action="Crear" class="btn btn-light text-primary fw-bold">
+                ➕ Nueva Asignación
+            </a>
+        </div>
 
-<p>
-    <a asp-action="Crear">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.IdAsignacion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Horario)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.IdAsignacion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Horario)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Editar", new {  id=item.IdAsignacion  }) |
-                @Html.ActionLink("Details", "Obtener", new {  id=item.IdAsignacion  }) |
-                    <form asp-action="Eliminar" method="post" style="display:inline;">
-                        <input type="hidden" name="id" value="@item.IdAsignacion" />
-                        <button type="submit" class="btn btn-link" onclick="return confirm('¿Estás seguro que deseas eliminar esta asignacion?');">Delete</button>
-                    </form>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle text-center">
+                    <thead class="table-primary text-uppercase">
+                        <tr>
+                            <th>@Html.DisplayNameFor(m => m.First().IdAsignacion)</th>
+                            <th>Curso</th>
+                            <th>Profesor</th>
+                            <th>Aula</th>
+                            <th>Ciclo</th>
+                            <th>Horario</th>
+                            <th>Carrera</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.IdAsignacion</td>
+                                <td>@item.Curso?.Nombre</td>
+                                <td>@(item.Profesor?.Nombre + " " + item.Profesor?.Apellido)</td>
+                                <td>@item.Aula?.IdAula</td>
+                                <td>@item.Ciclo?.IdCiclo</td>
+                                <td>@item.Horario</td>
+                                <td>@item.Carrera?.Nombre</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Editar" asp-route-id="@item.IdAsignacion" class="btn btn-sm btn-outline-warning">✏️</a>
+                                        <a asp-action="Obtener" asp-route-id="@item.IdAsignacion" class="btn btn-sm btn-outline-info">📄</a>
+                                        <form asp-action="Eliminar" method="post" onsubmit="return confirm('¿Estás seguro que deseas eliminar esta asignación?');" style="display:inline;">
+                                            <input type="hidden" name="id" value="@item.IdAsignacion" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑️</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -8,6 +8,7 @@ namespace ProyectoFinalDSW.Repositorio.DAO
     public class aulaDAO : IAula
     {
         private readonly string cadena;
+
         public aulaDAO()
         {
             cadena = new ConfigurationBuilder()
@@ -15,9 +16,11 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 .Build()
                 .GetConnectionString("sql");
         }
+
         public IEnumerable<Aula> GetAllAula()
         {
             List<Aula> aulas = new List<Aula>();
+
             using (SqlConnection cn = new SqlConnection(cadena))
             {
                 cn.Open();
@@ -30,22 +33,23 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                     aulas.Add(new Aula()
                     {
                         IdAula = dr["IdAula"].ToString(),
+                        Aforo = Convert.ToInt32(dr["Aforo"]),
+                        Tipo = dr["Tipo"].ToString(),
                         Sede = new Sede()
                         {
-                            Nombre = dr["Nombre"].ToString(),
+                            Nombre = dr["Sede"].ToString()
                         },
                         Campus = new Campus()
                         {
-                            Nombre = dr["NombreCampus"].ToString(),
-                        },
-                        Aforo = Convert.ToInt32(dr["Aforo"]),
-                        Tipo = dr["Tipo"].ToString()
+                            Nombre = dr["Campus"].ToString()
+                        }
                     });
                 }
-                dr.Close();
             }
+
             return aulas;
         }
+
 
         public Aula GetByIdAula(string id)
         {
@@ -54,26 +58,36 @@ namespace ProyectoFinalDSW.Repositorio.DAO
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@IdAula", id);
             cn.Open();
+
             SqlDataReader dr = cmd.ExecuteReader();
             if (dr.Read())
             {
                 return new Aula()
                 {
                     IdAula = dr["IdAula"].ToString(),
+                    Aforo = Convert.ToInt32(dr["Aforo"]),
+                    Tipo = dr["Tipo"].ToString(),
+
+
+                    IdSede = dr["IdSede"].ToString(),
+                    IdCampus = dr["IdCampus"].ToString(),
+
+
                     Sede = new Sede()
                     {
-                        Nombre = dr["Nombre"].ToString(),
+                        Nombre = dr["Sede"].ToString()
                     },
                     Campus = new Campus()
                     {
-                        Nombre = dr["NombreCampus"].ToString(),
-                    },
-                    Aforo = Convert.ToInt32(dr["Aforo"]),
-                    Tipo = dr["Tipo"].ToString()
+                        Nombre = dr["Campus"].ToString()
+                    }
                 };
             }
+
             return null;
         }
+
+
 
         public string InsertAula(Aula aula)
         {
@@ -113,8 +127,9 @@ namespace ProyectoFinalDSW.Repositorio.DAO
                 SqlCommand cmd = new("sp_Aula_Update", cn);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@IdAula", aula.IdAula);
-                cmd.Parameters.AddWithValue("@IdSede", aula.Sede!.IdSede);
-                cmd.Parameters.AddWithValue("@IdCampus", aula.Campus!.IdCampus);
+                cmd.Parameters.AddWithValue("@IdSede", aula.IdSede);
+                cmd.Parameters.AddWithValue("@IdCampus", aula.IdCampus);
+
                 cmd.Parameters.AddWithValue("@Aforo", aula.Aforo);
                 cmd.Parameters.AddWithValue("@Tipo", aula.Tipo);
                 try

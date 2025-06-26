@@ -1,43 +1,64 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.Aula
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Crear Aula";
 }
 
-<h1>Crear</h1>
-
-<h4>Aula</h4>
+<h1>Crear Aula</h1>
 <hr />
+
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Crear">
+    <div class="col-md-6">
+        <form asp-action="Crear" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
             <div class="form-group">
-                <label asp-for="IdAula" class="control-label"></label>
+                <label asp-for="IdAula" class="control-label">ID Aula</label>
                 <input asp-for="IdAula" class="form-control" />
                 <span asp-validation-for="IdAula" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <label asp-for="Aforo" class="control-label"></label>
+                <label asp-for="Aforo" class="control-label">Aforo</label>
                 <input asp-for="Aforo" class="form-control" />
                 <span asp-validation-for="Aforo" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <label asp-for="Tipo" class="control-label"></label>
+                <label asp-for="Tipo" class="control-label">Tipo</label>
                 <input asp-for="Tipo" class="form-control" />
                 <span asp-validation-for="Tipo" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <label asp-for="Sede.IdSede" class="control-label">Sede</label>
+                <select asp-for="Sede.IdSede" class="form-control" asp-items="ViewBag.Sedes">
+                    <option value="">-- Selecciona una sede --</option>
+                </select>
+                <span asp-validation-for="Sede.IdSede" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Campus.IdCampus" class="control-label">Campus</label>
+                <select asp-for="Campus.IdCampus" class="form-control" asp-items="ViewBag.Campus">
+                    <option value="">-- Selecciona un campus --</option>
+                </select>
+                <span asp-validation-for="Campus.IdCampus" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Crear Aula" class="btn btn-primary" />
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Listar">Back to List</a>
+<div class="mt-3">
+    <a asp-action="Listar" class="btn btn-secondary">Volver a la lista</a>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

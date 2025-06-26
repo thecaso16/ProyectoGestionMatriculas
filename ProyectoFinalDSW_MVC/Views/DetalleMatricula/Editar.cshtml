@@ -1,48 +1,49 @@
 ﻿@model ProyectoFinalDSW_MVC.Models.DetalleMatricula
 
 @{
-    ViewData["Title"] = "Editar";
+    ViewData["Title"] = "Editar Detalle de Matrícula";
+    var mats = ViewBag.MatriculaItems as List<SelectListItem>;
+    var asgs = ViewBag.AsignacionItems as List<SelectListItem>;
 }
 
-<h1>Editar</h1>
+<h1>@ViewData["Title"]</h1>
 
-<h4>DetalleMatricula</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Editar">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="IdDetalle" class="control-label"></label>
-                <input asp-for="IdDetalle" class="form-control" />
-                <span asp-validation-for="IdDetalle" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Estado" class="control-label"></label>
-                <input asp-for="Estado" class="form-control" />
-                <span asp-validation-for="Estado" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FechaInscripcion" class="control-label"></label>
-                <input asp-for="FechaInscripcion" class="form-control" />
-                <span asp-validation-for="FechaInscripcion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FechaRetiro" class="control-label"></label>
-                <input asp-for="FechaRetiro" class="form-control" />
-                <span asp-validation-for="FechaRetiro" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+@if (TempData["mensaje"] != null)
+{
+    <div class="alert alert-info">@TempData["mensaje"]</div>
+}
+
+<form asp-action="Editar" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <input type="hidden" asp-for="IdDetalle" />
+
+    <div class="form-group">
+        <label asp-for="IdMatricula">Matrícula</label>
+        <select asp-for="IdMatricula" asp-items="mats" class="form-control">
+            <option value="">-- Seleccione matrícula --</option>
+        </select>
+        <span asp-validation-for="IdMatricula" class="text-danger"></span>
     </div>
-</div>
 
-<div>
-    <a asp-action="List">Back to List</a>
-</div>
+    <div class="form-group">
+        <label asp-for="IdAsignacion">Asignación</label>
+        <select asp-for="IdAsignacion" asp-items="asgs" class="form-control">
+            <option value="">-- Seleccione asignación --</option>
+        </select>
+        <span asp-validation-for="IdAsignacion" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Estado">Estado</label>
+        <input asp-for="Estado" class="form-control" readonly />
+        <span asp-validation-for="Estado" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a asp-action="Listar" class="btn btn-secondary">Cancelar</a>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }
